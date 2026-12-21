@@ -141,7 +141,7 @@ as for the browser app. When Frigus refuses, the assistant is told why, in Frigu
 fresh, empty profile. It gives that browser only your Frigus session cookie, for the Frigus address only. It opens the
 page, clicks only that page's menu item, takes the picture, closes, and deletes the profile. It types and submits nothing,
 and shows only what your role shows on the website. A page your role doesn't have is refused. Set `FRIGUS_BROWSER` to
-a browser's `.exe` to choose one. A picture takes about 3 seconds.
+a browser's `.exe` to choose one. It waits until the page has finished loading (no loading message left, the network quiet), so a picture takes a few seconds locally and around 10 over the internet.
 
 **Large answers.** Some Frigus reads are very large. On 45 demo projects the summary is about 220,000 characters.
 They come back as an overview instead: every headline figure in full, with each big part as a stub that names its

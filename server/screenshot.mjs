@@ -59,14 +59,21 @@ async function until(fn, ms, what) {
 class Cdp {
   constructor(ws) {
     this.ws = ws; this.n = 0; this.pending = new Map(); this.events = [];
+    this.inflight = new Set(); this.lastNet = Date.now();   // the page's own requests, to know when its figures have arrived
     ws.addEventListener('message', (e) => {
       const m = JSON.parse(typeof e.data === 'string' ? e.data : Buffer.from(e.data).toString());
       if (m.id && this.pending.has(m.id)) {
         const p = this.pending.get(m.id); this.pending.delete(m.id);
         if (m.error) p.reject(new Error(`${p.method}: ${m.error.message}`)); else p.resolve(m.result);
-      } else if (m.method) this.events.push(m);
+      } else if (m.method) {
+        if (m.method === 'Network.requestWillBeSent') { this.inflight.add(m.params.requestId); this.lastNet = Date.now(); }
+        else if (m.method === 'Network.loadingFinished' || m.method === 'Network.loadingFailed') { this.inflight.delete(m.params.requestId); this.lastNet = Date.now(); }
+        else this.events.push(m);
+      }
     });
   }
+  /** No request in flight for quietMs. */
+  idle(quietMs) { return this.inflight.size === 0 && Date.now() - this.lastNet >= quietMs; }
   send(method, params = {}, sessionId) {
     const id = ++this.n;
     return new Promise((resolve, reject) => {
@@ -123,8 +130,13 @@ export async function screenshot({ base, cookies, page = 'dashboard', width = 13
     const clicked = await js(`(() => { const b = document.querySelector('.nav-item[data-hub="${target.hub}"]');
       if (!b || b.style.display === 'none' || !b.offsetParent) return 'hidden'; b.click(); return 'ok'; })()`);
     if (clicked !== 'ok') throw new Error(`Your Frigus role does not have the "${target.label}" page.`);
-    await until(async () => js(`!document.querySelector('#view .loading') && document.querySelector('.nav-item.is-active')?.dataset.hub === '${target.hub}'`), 30_000, `the ${target.label} page to load`);
-    await sleep(1200);   // let the figures and fonts settle
+    // Loaded = the page's menu item is active, no loading marker is left in the page (the app shows "Loading …" with
+    // .loading, .ui-loading or a *-loading status), and the network has been quiet for a moment — every figure arrived.
+    const LOADING = "#view .loading, #view .ui-loading, #view [class*='-loading'], #view [role=status][aria-live]:not(:empty)";
+    const ready = async () => cdp.idle(800) && await js(`document.querySelector('.nav-item.is-active')?.dataset.hub === '${target.hub}'
+      && ![...document.querySelectorAll("${LOADING}")].some((el) => el.offsetParent !== null && /loading/i.test(el.textContent || el.className))`);
+    await until(ready, 45_000, `the ${target.label} page to load`);
+    await sleep(600);   // fonts and the last paint
     const title = await js(`(document.querySelector('#hub-title')?.textContent || document.title || '').trim()`);
     const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 }, s);
     try { await cdp.send('Browser.close'); } catch { /* closing anyway */ }
