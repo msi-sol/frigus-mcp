@@ -45,39 +45,32 @@ settings (keeping your other servers), and saves your sign-in encrypted for your
 Open a new chat in Claude Code or Codex. Copy **everything** in the box below and paste it as your message:
 
 ```text
-Please set up the Frigus MCP connector on this Windows computer for me. Follow these steps exactly and tell me what happens at each one.
+Set up the Frigus connector on this Windows computer for me.
 
-1. Check that Node.js 22 or newer is installed (`node --version`). If it is missing or older, tell me to install the LTS version from https://nodejs.org, then stop and wait for me.
+1. In PowerShell, run exactly this and show me the result:
+   $env:FRIGUS_SKIP_SETUP='1'; irm https://raw.githubusercontent.com/msi-sol/frigus-mcp/main/install.ps1 | iex
+   If it says Node.js is missing or too old, tell me to install the LTS version from https://nodejs.org, then stop.
 
-2. Get the connector into the folder Documents\GitHub\frigus-mcp in my user folder:
-   - If that folder already exists and is a git clone of https://github.com/msi-sol/frigus-mcp, run `git pull` there.
-   - Otherwise run `git clone https://github.com/msi-sol/frigus-mcp.git` into Documents\GitHub\frigus-mcp.
-   - If git is not installed, download https://github.com/msi-sol/frigus-mcp/archive/refs/heads/main.zip instead and extract it so that the folder Documents\GitHub\frigus-mcp directly contains README.md, bin and server.
-   - Do not modify any file in that folder.
+2. Do NOT ask me for my Frigus password and never type it yourself. Tell me to open my own PowerShell window
+   (Start menu > type PowerShell > Enter) and run:
+   node "$env:USERPROFILE\.frigus\frigus-mcp\bin\setup.mjs"
+   There I press Enter for the address, type my Frigus username and password, and answer Read-only (y to start).
+   Wait until I say "done".
 
-3. In that folder run `node bin/install.mjs` and show me its output.
+3. Then run: node "$env:USERPROFILE\.frigus\frigus-mcp\bin\setup.mjs" --check
+   and tell me the result in one line.
 
-4. My Frigus password: do NOT ask me for it, and never type it yourself. Instead tell me to open a separate PowerShell window and run:
-   node "<the full path to>\Documents\GitHub\frigus-mcp\bin\setup.mjs"
-   and to answer its questions myself:
-   - Frigus address: https://frigus3.mavericksolutionsinc.ph
-   - my Frigus username and password
-   - Read-only: recommend "y" unless I need to make changes in Frigus.
-   Then wait until I tell you it is done.
-
-5. When I say it is done, run `node bin/setup.mjs --check` in that folder and tell me the result in one line.
-
-6. Finally, tell me to restart this app (or start a new chat) and give me two example questions I can ask about my Frigus projects.
+4. Tell me to restart this app (or start a new chat) and give me two example questions about my Frigus projects.
 ```
 
 ### Step 2 · Type your password, in your own window
 
-At step 4 your assistant tells you to open **PowerShell** (Start menu → type *PowerShell* → Enter) and run one command.
+At step 2 your assistant tells you to open **PowerShell** (Start menu → type *PowerShell* → Enter) and run one command.
 Answer its questions:
 
 | It asks | You type |
 | --- | --- |
-| Frigus address | `https://frigus3.mavericksolutionsinc.ph` |
+| Frigus address | just press Enter (`https://frigus3.mavericksolutionsinc.ph` is already filled in) |
 | Username | your Frigus username |
 | Password (hidden) | your Frigus password. It shows as `*` and is saved encrypted for your Windows account only. |
 | Read-only? | `y` = assistants can look but never change anything (recommended to start). `n` = they may make changes, but always ask you first. |

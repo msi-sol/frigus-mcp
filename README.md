@@ -23,8 +23,31 @@ irm https://raw.githubusercontent.com/msi-sol/frigus-mcp/main/install.ps1 | iex
 ```
 
 It checks Node.js, downloads this plugin to `%USERPROFILE%\.frigus\frigus-mcp`, connects it to Claude Code and Codex,
-and asks for your Frigus sign-in. Run it again to update. Staff instructions: [SETUP-GUIDE.md](SETUP-GUIDE.md). The rest
-of this page is for admins.
+and asks for your Frigus sign-in. Run it again to update.
+
+**Or let Claude or Codex do it:** paste this as one message in a new Claude Code or Codex chat. The assistant runs the
+installer, and you type your password yourself in your own PowerShell window, never in the chat.
+
+```text
+Set up the Frigus connector on this Windows computer for me.
+
+1. In PowerShell, run exactly this and show me the result:
+   $env:FRIGUS_SKIP_SETUP='1'; irm https://raw.githubusercontent.com/msi-sol/frigus-mcp/main/install.ps1 | iex
+   If it says Node.js is missing or too old, tell me to install the LTS version from https://nodejs.org, then stop.
+
+2. Do NOT ask me for my Frigus password and never type it yourself. Tell me to open my own PowerShell window
+   (Start menu > type PowerShell > Enter) and run:
+   node "$env:USERPROFILE\.frigus\frigus-mcp\bin\setup.mjs"
+   There I press Enter for the address, type my Frigus username and password, and answer Read-only (y to start).
+   Wait until I say "done".
+
+3. Then run: node "$env:USERPROFILE\.frigus\frigus-mcp\bin\setup.mjs" --check
+   and tell me the result in one line.
+
+4. Tell me to restart this app (or start a new chat) and give me two example questions about my Frigus projects.
+```
+
+Staff instructions: [SETUP-GUIDE.md](SETUP-GUIDE.md). The rest of this page is for admins.
 
 **Quickest setup (any app):** from the repository folder, run `node bin/install.mjs`. It registers Frigus in
 Claude Code and Codex with the "always ask before a change" settings, backs up each file it changes, and keeps your
