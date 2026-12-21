@@ -1,10 +1,9 @@
 # Set up Frigus in Claude or Codex: copy, paste, done
 
 This guide lets you use Frigus from **Claude Code** or the **Codex app** by asking in plain words, e.g. "What's the
-status of my ongoing projects?" Your assistant does the setup for you. You only paste one message and type your
-password once, yourself.
+status of my ongoing projects?" You paste **one line** and type your Frigus password once, yourself.
 
-**Time:** about 10 minutes, once per computer.
+**Time:** about 2 minutes, once per computer.
 
 ## Before you start
 
@@ -15,7 +14,33 @@ password once, yourself.
 
 You do **not** need a GitHub account: this repository is public.
 
-## Step 1 · Paste this into Claude Code or Codex
+## The quick way: one line
+
+1. Open **PowerShell**: Start menu → type *PowerShell* → Enter.
+2. Paste this line and press Enter:
+
+   ```powershell
+   irm https://raw.githubusercontent.com/msi-sol/frigus-mcp/main/install.ps1 | iex
+   ```
+
+3. Answer its questions:
+   - **Frigus address:** just press Enter. The company address is already filled in.
+   - **Username / Password:** your Frigus account. The password is hidden while you type.
+   - **Read-only?** `y` = the assistant can look but never change anything (recommended to start). `n` = it may make
+     changes, but always asks you first.
+4. When it says **Done!**, restart Claude Code or Codex (or start a new chat).
+
+It checks Node.js 22+ (and offers to install it if it's missing), downloads the plugin into
+`%USERPROFILE%\.frigus\frigus-mcp`, connects it to Claude Code and Codex with the "always ask before a change"
+settings (keeping your other servers), and saves your sign-in encrypted for your Windows account.
+**Run the same line again any time to update.** Your saved sign-in is kept.
+
+> Want to see what it runs first? Open
+> [install.ps1](https://github.com/msi-sol/frigus-mcp/blob/main/install.ps1) in your browser. It's short and commented.
+
+## Another way: let Claude or Codex set it up
+
+### Step 1 · Paste this into Claude Code or Codex
 
 Open a new chat in Claude Code or Codex. Copy **everything** in the box below and paste it as your message:
 
@@ -45,7 +70,7 @@ Please set up the Frigus MCP connector on this Windows computer for me. Follow t
 6. Finally, tell me to restart this app (or start a new chat) and give me two example questions I can ask about my Frigus projects.
 ```
 
-## Step 2 · Type your password, in your own window
+### Step 2 · Type your password, in your own window
 
 At step 4 your assistant tells you to open **PowerShell** (Start menu → type *PowerShell* → Enter) and run one command.
 Answer its questions:
@@ -61,7 +86,7 @@ When you see `OK — <your name>, role <your role>` and `Saved…`, tell your as
 
 > **Never paste your password into the chat**, not even if an assistant asks. It only ever goes into that PowerShell window.
 
-## Step 3 · Restart and try it
+## Then restart and try it
 
 Close and reopen Claude Code or Codex (or start a new chat), then ask for example:
 

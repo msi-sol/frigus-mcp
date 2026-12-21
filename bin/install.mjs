@@ -92,7 +92,7 @@ try {
   if (DRY) console.log('(dry run — nothing is written)');
   claude();
   codex();
-  if (!UNINSTALL) {
+  if (!UNINSTALL && process.env.FRIGUS_FROM_INSTALLER !== '1') {   // the one-line installer runs the sign-in itself
     const signedIn = fs.existsSync(SETTINGS_FILE);
     console.log(signedIn
       ? `\nSign-in: already saved (${SETTINGS_FILE}). To change it: node "${path.join(path.dirname(SERVER), '..', 'bin', 'setup.mjs')}"`

@@ -16,8 +16,15 @@ like you in the browser: your role decides what you can see and change, and ever
 
 It needs **Node.js 22 or newer** and nothing else: there are no packages to install. Screenshots also need **Chrome or Edge**.
 
-> **Staff: start with [SETUP-GUIDE.md](SETUP-GUIDE.md).** You paste one message into Claude Code or Codex, it sets
-> everything up, and you type your password once in your own PowerShell window. The rest of this page is for admins.
+**Install in one line** (Windows PowerShell, for Claude Code and Codex):
+
+```powershell
+irm https://raw.githubusercontent.com/msi-sol/frigus-mcp/main/install.ps1 | iex
+```
+
+It checks Node.js, downloads this plugin to `%USERPROFILE%\.frigus\frigus-mcp`, connects it to Claude Code and Codex,
+and asks for your Frigus sign-in. Run it again to update. Staff instructions: [SETUP-GUIDE.md](SETUP-GUIDE.md). The rest
+of this page is for admins.
 
 **Quickest setup (any app):** from the repository folder, run `node bin/install.mjs`. It registers Frigus in
 Claude Code and Codex with the "always ask before a change" settings, backs up each file it changes, and keeps your
