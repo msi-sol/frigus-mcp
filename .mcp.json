@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "frigus": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/frigus-mcp.mjs"
+      ],
+      "env": {
+        "FRIGUS_URL": "${FRIGUS_URL:-}",
+        "FRIGUS_USERNAME": "${FRIGUS_USERNAME:-}",
+        "FRIGUS_PASSWORD": "${FRIGUS_PASSWORD:-}",
+        "FRIGUS_READ_ONLY": "${FRIGUS_READ_ONLY:-}",
+        "FRIGUS_CONFIG": "${FRIGUS_CONFIG:-}",
+        "FRIGUS_AUDIT_LOG": "${FRIGUS_AUDIT_LOG:-}",
+        "FRIGUS_MAX_CALLS_PER_MINUTE": "${FRIGUS_MAX_CALLS_PER_MINUTE:-}",
+        "FRIGUS_MAX_WRITES_PER_MINUTE": "${FRIGUS_MAX_WRITES_PER_MINUTE:-}"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "frigus",
+  "owner": {
+    "name": "msi-sol"
+  },
+  "metadata": {
+    "description": "Frigus 3.1 plugins for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "frigus",
+      "source": "./",
+      "description": "Frigus MCP server: read and update Frigus projects, clients, service reports, expense requests and supplier bills as your own Frigus user."
+    }
+  ]
+}

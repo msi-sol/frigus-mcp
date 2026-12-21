@@ -1,0 +1,24 @@
+{
+  "name": "frigus-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP server that lets Claude and Codex read and update Frigus through the Frigus web API, as the signed-in user",
+  "type": "module",
+  "bin": {
+    "frigus-mcp": "server/frigus-mcp.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/frigus-mcp.mjs",
+    "setup": "node bin/setup.mjs",
+    "check": "node bin/setup.mjs --check",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/msi-sol/frigus-mcp.git"
+  },
+  "homepage": "https://github.com/msi-sol/frigus-mcp#readme"
+}
