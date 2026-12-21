@@ -155,6 +155,13 @@ export class FrigusClient {
     let r = await this.raw('GET', '/api/auth/me');
     if (r.status === 401) { await this.login(); r = await this.raw('GET', '/api/auth/me'); }
     if (!r.ok) throw new FrigusError(r.data?.error || `HTTP ${r.status}`, { status: r.status, body: r.data });
+    this.user = r.data;
     return r.data;
+  }
+
+  /** The live session cookie(s), checked first, for the screenshot browser. Never logged, never returned to the assistant. */
+  async sessionCookies() {
+    await this.me();
+    return [...this.jar.entries()].map(([name, value]) => ({ name, value }));
   }
 }

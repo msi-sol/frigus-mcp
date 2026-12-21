@@ -11,6 +11,7 @@ const PIPELINE = ['Inquiry', 'Quotation', 'Waiting for Approval', 'Approved', 'O
 const CATEGORIES = ['Cleaning', 'Preventive Maintenance', 'Repair', 'Supply & Delivery', 'Installation'];
 const enc = encodeURIComponent;
 import { fit, SECTION_PROPS } from './fit.mjs';
+import { screenshot, PAGES } from './screenshot.mjs';
 
 // ── confirmation previews · for deletes, cancelling and money, the server states EXACTLY what will happen and a person must
 // say yes before it runs (frigus-mcp.mjs: a dialog where the app supports one, otherwise a one-time code the assistant only
@@ -233,6 +234,25 @@ const BASE_TOOLS = [
         query[k] = v;
       }
       return c.api('GET', p, { query });
+    },
+  },
+
+  {
+    name: 'frigus_screenshot',
+    title: 'Screenshot a Frigus page',
+    description: `A picture of a Frigus page exactly as the user sees it on the website, signed in as them (their role applies): ${Object.entries(PAGES).map(([k, v]) => `"${k}" = ${v.label}`).join(', ')}. Use it when the user asks to SEE the page or wants a screenshot; for numbers to work with, the read tools are better. Read-only: it opens the page and takes the picture, nothing else. Needs Chrome or Edge on this computer.`,
+    inputSchema: obj({
+      page: str('Which page (default "dashboard")', { enum: Object.keys(PAGES) }),
+      height: int('Picture height in pixels, 600 to 2400 (default 900). Taller shows more of a long page.', { minimum: 600 }),
+    }),
+    annotations: READ,
+    run: async (a, c) => {
+      const page = a.page || 'dashboard';
+      const shot = await screenshot({ base: c.base, cookies: await c.sessionCookies(), page, height: Math.min(a.height || 900, 2400) });
+      return { __content: [
+        { type: 'text', text: `Screenshot of Frigus — ${PAGES[page].label} (page title "${shot.title}"), signed in as ${c.user?.username} (${c.user?.role}), taken ${new Date().toISOString()}.` },
+        { type: 'image', data: shot.data, mimeType: shot.mimeType },
+      ] };
     },
   },
 

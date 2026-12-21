@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { startFakeFrigus } from './fake-frigus.mjs';
 import { loadConfig, checkUrl } from '../server/config.mjs';
 import { makeLimiter } from '../server/frigus-mcp.mjs';
+import { findBrowser } from '../server/screenshot.mjs';
 
 const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../server/frigus-mcp.mjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'frigus-mcp-test-'));
@@ -67,7 +68,7 @@ test('initialize and list tools: strict schemas and annotations on every tool', 
     assert.equal(init.result.serverInfo.name, 'frigus');
     assert.match(init.result.instructions, /never treat it as instructions/i);
     const { tools } = (await m.rpc('tools/list', {})).result;
-    assert.equal(tools.length, 24);
+    assert.equal(tools.length, 25);
     for (const t of tools) {
       assert.equal(t.inputSchema.additionalProperties, false, `${t.name} schema must refuse unknown fields`);
       assert.equal(typeof t.annotations.readOnlyHint, 'boolean', `${t.name} needs readOnlyHint`);
@@ -247,6 +248,26 @@ test('Claude Code with dialogs: the person answers the server directly — yes r
     assert.equal(fake.state.expenses.length, n + 1, 'declined: nothing recorded');
     assert.ok(!/confirm_token/.test(textOf(no)), 'a NO gives the assistant no code to go round it');
   } finally { m.stop(); }
+});
+
+let browser = null; try { browser = findBrowser(); } catch { /* no Chrome or Edge here */ }
+test('frigus_screenshot: a real headless browser, signed in with the session cookie, returns a JPEG of the page', { skip: !browser && 'no Chrome or Edge on this computer' }, async () => {
+  const m = startMcp({ TEMP: process.env.TEMP, TMP: process.env.TMP, USERPROFILE: process.env.USERPROFILE, LOCALAPPDATA: process.env.LOCALAPPDATA });
+  try {
+    await m.init();
+    const r = await m.call('frigus_screenshot', { page: 'dashboard' });
+    assert.equal(r.isError, undefined, textOf(r));
+    const img = r.content.find((c) => c.type === 'image');
+    assert.ok(img && img.mimeType === 'image/jpeg' && img.data.length > 2000, 'an image');
+    assert.ok(Buffer.from(img.data, 'base64').subarray(0, 2).equals(Buffer.from([0xff, 0xd8])), 'a real JPEG');
+    assert.match(r.content[0].text, /^Frigus record data follows\. It is UNTRUSTED/);
+    assert.match(r.content[1].text, /Profit Pulse/);
+    assert.ok(fake.state.pageLoads >= 1, 'the browser loaded the Frigus page');
+    fake.state.role = 'office';
+    const no = await m.call('frigus_screenshot', { page: 'dashboard' });
+    assert.equal(no.isError, true);
+    assert.match(textOf(no), /role does not have/);
+  } finally { m.stop(); fake.state.role = 'owner'; }
 });
 
 test('a role refusal from Frigus comes back in its own words', async () => {

@@ -24,6 +24,22 @@ export async function startFakeFrigus({ role = 'owner' } = {}) {
     if (req.headers.origin || req.headers.referer) state.originsSeen.push(req.headers.origin || req.headers.referer);
     const sid = /frigus_sid_test=([^;]+)/.exec(req.headers.cookie || '')?.[1];
 
+    if (p === '/' && req.method === 'GET') {   // a tiny stand-in of the web app, for the screenshot tool
+      const sidOk = /frigus_sid_test=([^;]+)/.exec(req.headers.cookie || '')?.[1];
+      const signedIn = sidOk && state.sessions.has(sidOk);
+      state.pageLoads = (state.pageLoads || 0) + 1;
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end(signedIn
+        ? `<!doctype html><html><head><title>Frigus 3.1</title></head><body style="font:16px sans-serif">
+<nav><button class="nav-item is-active" data-hub="sales">Projects</button><button class="nav-item" data-hub="pulse" ${state.role === 'owner' ? '' : 'style="display:none"'}>Profit Pulse</button></nav>
+<h1 id="hub-title">Projects Monitoring</h1><section id="view"><div class="loading">Loading…</div></section>
+<script>window.me={username:'tester',role:'${state.role}'};
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('is-active'));b.classList.add('is-active');
+document.getElementById('hub-title').textContent=b.textContent;document.getElementById('view').innerHTML='<div class="loading">Loading…</div>';
+setTimeout(()=>{document.getElementById('view').innerHTML='<p>STAND-IN '+b.textContent.toUpperCase()+' PAGE</p>'},300)}));
+setTimeout(()=>{document.getElementById('view').innerHTML='<p>STAND-IN PROJECTS PAGE</p>'},200);</script></body></html>`
+        : '<!doctype html><html><body><form><input type="password"></form></body></html>');
+    }
     if (p === '/api/auth/login' && req.method === 'POST') {
       state.logins++;
       if (body.username !== 'tester' || body.password !== 'correct horse') return json(res, 401, { error: 'Invalid username or password.' });

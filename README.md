@@ -9,11 +9,12 @@ Claude Desktop) or Codex things like:
 - "Create a quotation for Acme Cooling: Repair, ₱45,000."
 - "Log a follow-up on FQ-2026-0123: called, client approves next week."
 - "File an OpEx request on FQ-2026-0123: ₱1,500 parts, compressor relay."
+- "Show me a screenshot of my Frigus dashboard."
 
 The assistant signs in to Frigus as **you**, with your own Frigus username and password. Frigus then treats it exactly
 like you in the browser: your role decides what you can see and change, and every rule of the app still applies.
 
-It needs **Node.js 20 or newer** and nothing else: there are no packages to install.
+It needs **Node.js 22 or newer** and nothing else: there are no packages to install. Screenshots also need **Chrome or Edge**.
 
 > **Staff: start with [SETUP-GUIDE.md](SETUP-GUIDE.md).** You paste one message into Claude Code or Codex, it sets
 > everything up, and you type your password once in your own PowerShell window. The rest of this page is for admins.
@@ -126,6 +127,7 @@ as for the browser app. When Frigus refuses, the assistant is told why, in Frigu
 | `frigus_recent_activity` | Recent service reports (site visits) | everyone |
 | `frigus_get_expense` · `frigus_list_payables` | One RFP; supplier bills | everyone · owner/finance |
 | `frigus_api_get` | Other reports (receivables, cash flow, contracts, payroll…) from a fixed list of read-only routes | by route |
+| `frigus_screenshot` | A picture of a Frigus page as you see it on the website: `dashboard`, `projects`, `service_reports`, `clients`, `cash_flow` | the pages your role has |
 | `frigus_create_client` · `frigus_update_client` | Add a client; change contact details (only the fields given) | owner/finance/office |
 | `frigus_create_project` · `frigus_update_project` | Open a quotation (Frigus issues the Q#); edit its details | owner/office/headtech |
 | `frigus_set_project_status` | Move along the pipeline (Billed needs amount + date, owner/finance) | by status |
@@ -134,6 +136,12 @@ as for the browser app. When Frigus refuses, the assistant is told why, in Frigu
 | `frigus_log_service_report` | Record a site visit: technicians, progress, notes | owner/office/headtech |
 | `frigus_request_expense` | File a cash request (RFP); it starts **pending** | everyone |
 | `frigus_create_payable` · `frigus_pay_payable` · `frigus_delete_payable` | Supplier bills. Delete only removes a bill with **no** payment on it: Frigus would erase a part-paid bill's payments with it, so that stays in the app. | owner/finance |
+
+**Screenshots.** `frigus_screenshot` starts the Chrome or Edge already on your computer, **headless** (no window) and with a
+fresh, empty profile. It gives that browser only your Frigus session cookie, for the Frigus address only. It opens the
+page, clicks only that page's menu item, takes the picture, closes, and deletes the profile. It types and submits nothing,
+and shows only what your role shows on the website. A page your role doesn't have is refused. Set `FRIGUS_BROWSER` to
+a browser's `.exe` to choose one. A picture takes about 3 seconds.
 
 **Large answers.** Some Frigus reads are very large. On 45 demo projects the summary is about 220,000 characters.
 They come back as an overview instead: every headline figure in full, with each big part as a stub that names its
@@ -204,7 +212,7 @@ server's own code, or can reach a test-only route.
 | Audit trail | Every tool call is logged to `%USERPROFILE%\.frigus\mcp-audit.log` (tool, user, role, arguments, outcome), with contact details redacted. Frigus also writes its own History for every change. Set `FRIGUS_AUDIT_LOG` to move the log, or to `off` to stop it. |
 | Rate limits | At most 60 calls and 10 changes a minute (`FRIGUS_MAX_CALLS_PER_MINUTE`, `FRIGUS_MAX_WRITES_PER_MINUTE`). |
 | Supply chain | No dependencies at all, only Node.js built-ins. Tool definitions are fixed in code and never change at run time, so there is no "rug pull" (`listChanged: false`). |
-| Transport | Local stdio only: the server opens no port and is reachable only by the app that started it. |
+| Transport | Local stdio only: the server opens no port and is reachable only by the app that started it. The screenshot browser listens only on this computer (127.0.0.1), on a random port, for the few seconds it runs. |
 
 **If a remote (claude.ai web) connector is built later**, the MCP specification requires OAuth for it. The server must
 accept only tokens issued for itself (audience-bound) and must never pass a client's token through to Frigus. That is
@@ -232,6 +240,7 @@ largest answers. The database confirmed each change carries Frigus's own History
 | `server/frigus-mcp.mjs` | The MCP server: stdio JSON-RPC, read-only enforcement, rate limit, audit log |
 | `server/tools.mjs` | The tools, their schemas and the read-route allow-list |
 | `server/fit.mjs` | Fitting large answers: the overview, sections and paging |
+| `server/screenshot.mjs` | The headless-browser screenshot of a Frigus page |
 | `server/frigus-client.mjs` | Sign-in, session cookie, re-sign-in on expiry, entry keys |
 | `server/config.mjs` | Settings, URL rules, DPAPI password storage |
 | `bin/setup.mjs` | The one-time sign-in setup |

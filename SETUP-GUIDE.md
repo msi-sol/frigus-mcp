@@ -11,6 +11,7 @@ password once, yourself.
 - [ ] A **Frigus account** (the same username and password as the Frigus website).
 - [ ] **Claude Code** (the Claude desktop app's *Code* tab) or the **Codex app**, installed and signed in.
 - [ ] A **Windows** computer. Mac is not supported yet.
+- [ ] **Chrome or Edge** (Edge is already on Windows), only for screenshots.
 
 You do **not** need a GitHub account: this repository is public.
 
@@ -21,7 +22,7 @@ Open a new chat in Claude Code or Codex. Copy **everything** in the box below an
 ```text
 Please set up the Frigus MCP connector on this Windows computer for me. Follow these steps exactly and tell me what happens at each one.
 
-1. Check that Node.js 20 or newer is installed (`node --version`). If it is missing or older, tell me to install the LTS version from https://nodejs.org, then stop and wait for me.
+1. Check that Node.js 22 or newer is installed (`node --version`). If it is missing or older, tell me to install the LTS version from https://nodejs.org, then stop and wait for me.
 
 2. Get the connector into the folder Documents\GitHub\frigus-mcp in my user folder:
    - If that folder already exists and is a git clone of https://github.com/msi-sol/frigus-mcp, run `git pull` there.
@@ -66,6 +67,7 @@ Close and reopen Claude Code or Codex (or start a new chat), then ask for exampl
 
 - "Using Frigus, list my ongoing projects and their progress."
 - "Using Frigus, which projects haven't had a follow-up in 30 days?"
+- "Show me a screenshot of my Frigus dashboard."
 
 ## How it behaves
 
