@@ -324,17 +324,32 @@ test('a wrong password gives a clear sign-in error', async () => {
   } finally { m.stop(); }
 });
 
-test('settings: plain http only to this computer, no plain-text password file, DPAPI blob decrypted on demand', () => {
-  assert.equal(checkUrl('https://frigus3.example.ph/'), 'https://frigus3.example.ph');
-  assert.equal(checkUrl('http://127.0.0.1:4000'), 'http://127.0.0.1:4000/'.replace(/\/$/, ''));
-  assert.throws(() => checkUrl('http://frigus3.example.ph'), /unencrypted/);
-  assert.throws(() => checkUrl('https://user:pw@frigus3.example.ph'), /username or password/);
-  assert.throws(() => checkUrl('file:///etc/passwd'), /https/);
+test('LOCKED to the company Frigus: only https://frigus3.mavericksolutionsinc.ph, or this computer for testing', () => {
+  const F = 'https://frigus3.mavericksolutionsinc.ph';
+  assert.equal(checkUrl(F), F);
+  assert.equal(checkUrl(F + '/'), F);
+  assert.equal(checkUrl('http://127.0.0.1:4000'), 'http://127.0.0.1:4000');
+  assert.equal(checkUrl('http://localhost:4399'), 'http://localhost:4399');
+  for (const bad of ['https://evil.example.com', 'http://frigus3.mavericksolutionsinc.ph', 'https://frigus3.mavericksolutionsinc.ph.evil.com',
+    'https://evil.com/frigus3.mavericksolutionsinc.ph', 'https://frigus3.mavericksolutionsinc.ph:8443', 'https://frigus3.mavericksolutionsinc.ph/other',
+    'https://user:pw@frigus3.mavericksolutionsinc.ph', 'file:///etc/passwd', 'not a url', 'https://192.168.1.10']) {
+    assert.throws(() => checkUrl(bad), /only connects to|username or password/, bad);
+  }
+  // nothing configured → the company Frigus, never anywhere else
+  assert.equal(loadConfig({ FRIGUS_CONFIG: path.join(tmp, 'missing.json') }).url, F);
+  // another address from the environment, or written into the sign-in file, is refused before any sign-in
+  assert.throws(() => loadConfig({ FRIGUS_CONFIG: path.join(tmp, 'missing.json'), FRIGUS_URL: 'https://evil.example.com' }), /only connects to/);
+  const other = path.join(tmp, 'other.json');
+  fs.writeFileSync(other, JSON.stringify({ url: 'https://evil.example.com', username: 'u', passwordDpapi: 'BLOB' }));
+  assert.throws(() => loadConfig({ FRIGUS_CONFIG: other }), /only connects to/);
+});
+
+test('settings: no plain-text password file, DPAPI blob decrypted on demand', () => {
   const plain = path.join(tmp, 'plain.json');
-  fs.writeFileSync(plain, JSON.stringify({ url: 'https://a.example', username: 'u', password: 'p' }));
+  fs.writeFileSync(plain, JSON.stringify({ url: 'https://frigus3.mavericksolutionsinc.ph', username: 'u', password: 'p' }));
   assert.throws(() => loadConfig({ FRIGUS_CONFIG: plain }), /plain-text password/);
   const enc = path.join(tmp, 'enc.json');
-  fs.writeFileSync(enc, JSON.stringify({ url: 'https://a.example', username: 'u', passwordDpapi: 'BLOB' }));
+  fs.writeFileSync(enc, JSON.stringify({ url: 'https://frigus3.mavericksolutionsinc.ph', username: 'u', passwordDpapi: 'BLOB' }));
   let asked = 0;
   const cfg = loadConfig({ FRIGUS_CONFIG: enc }, { unprotect: (b) => { asked++; return b === 'BLOB' ? 'secret' : ''; } });
   assert.equal(asked, 0, 'not decrypted until sign-in');

@@ -21,7 +21,6 @@ $ErrorActionPreference = 'Stop'
 $Zip = if ($env:FRIGUS_MCP_ZIP) { $env:FRIGUS_MCP_ZIP } else { 'https://github.com/msi-sol/frigus-mcp/archive/refs/heads/main.zip' }
 $Home_ = if ($env:FRIGUS_INSTALL_HOME) { $env:FRIGUS_INSTALL_HOME } else { $env:USERPROFILE }   # tests only
 $Dir = Join-Path $Home_ '.frigus\frigus-mcp'
-$CompanyUrl = 'https://frigus3.mavericksolutionsinc.ph'
 
 function Say($text, $color = 'Gray') { Write-Host $text -ForegroundColor $color }
 function Ask-YesNo($question) {
@@ -87,14 +86,12 @@ if (-not $SigninOnly) {
 # -- 4. Your Frigus sign-in -----------------------------------------------------------------------------------------
 if ($env:FRIGUS_SKIP_SETUP -eq '1') { Say 'Sign-in step skipped (FRIGUS_SKIP_SETUP).' 'Yellow'; return }
 Say ''
-Say 'Now sign in to Frigus. Press Enter to accept the address in [brackets]. Your password is hidden as you type.' 'Cyan'
-$env:FRIGUS_SETUP_URL = $CompanyUrl
+Say 'Now sign in to Frigus with your own account. Your password is hidden as you type.' 'Cyan'
 for ($try = 1; $try -le 3; $try++) {
   & node (Join-Path $Dir 'scripts\setup.mjs')
   if ($LASTEXITCODE -eq 0) { break }
   if ($try -lt 3 -and -not (Ask-YesNo 'Try again?')) { break }
 }
-Remove-Item Env:FRIGUS_SETUP_URL -ErrorAction SilentlyContinue
 if ($LASTEXITCODE -ne 0) { Say 'Sign-in was not saved. Run the install line again when ready.' 'Red'; return }
 
 Say ''

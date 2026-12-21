@@ -38,7 +38,7 @@ Set up the Frigus connector on this Windows computer for me.
 2. Do NOT ask me for my Frigus password and never type it yourself. Tell me to open my own PowerShell window
    (Start menu > type PowerShell > Enter) and run:
    node "$env:USERPROFILE\.frigus\frigus-mcp\scripts\setup.mjs"
-   There I press Enter for the address, type my Frigus username and password, and answer Read-only (y to start).
+   There I type my Frigus username and password, and answer Read-only (y to start).
    Wait until I say "done".
 
 3. Then run: node "$env:USERPROFILE\.frigus\frigus-mcp\scripts\setup.mjs" --check
@@ -68,7 +68,8 @@ node scripts/setup.mjs
 
 It asks for:
 
-- **Frigus address.** Production is `https://frigus3.mavericksolutionsinc.ph`; a local copy is `http://127.0.0.1:4000`.
+- **Nothing about the address:** the plugin only connects to the company's Frigus, `https://frigus3.mavericksolutionsinc.ph`.
+  For testing against a copy on your own computer, set `FRIGUS_URL=http://127.0.0.1:4000` first.
 - **Username and password.** The password is hidden while you type.
 - **Read-only?** Answer `y` if assistants should only look and never change anything.
 
@@ -235,6 +236,7 @@ server's own code, or can reach a test-only route.
 
 | Practice | How it is applied here |
 | --- | --- |
+| **Locked to one server** | The plugin connects only to `https://frigus3.mavericksolutionsinc.ph` (or a copy on the same computer, for testing). Any other address, whether typed, set in the environment or written into the sign-in file, is refused before a password is sent. Redirects are never followed. |
 | Least privilege | It acts as one Frigus user, and Frigus enforces that user's role on every call. Use a low-role account. Read-only mode is enforced in the server at call time, not only by hiding tools. |
 | Credentials | The password is encrypted with Windows DPAPI for your account and never stored as plain text (a plain-text file is refused). It is decrypted only at sign-in and never logged or put on a command line. Plain `http://` is refused except to this computer. |
 | Human approval for changes | See section 4: every change asks in the app (Claude Code cannot skip it), and deletes, cancelling and money also need a yes the server checks itself. |

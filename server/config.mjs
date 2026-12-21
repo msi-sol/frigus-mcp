@@ -16,7 +16,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-export const DEFAULT_URL = 'http://127.0.0.1:4000';
+// LOCKED TO THE COMPANY'S FRIGUS (owner decision, 2026-12-21). The plugin connects to this one server and nowhere else;
+// the only exception is a copy running on this computer (localhost / 127.0.0.1), for development and testing.
+export const FRIGUS_ORIGIN = 'https://frigus3.mavericksolutionsinc.ph';
+export const DEFAULT_URL = FRIGUS_ORIGIN;
 
 export function configPath(env = process.env) {
   const p = String(env.FRIGUS_CONFIG || '').trim();
@@ -51,15 +54,16 @@ export function dpapiUnprotect(blob) {
   }
 }
 
-/** The URL must be http(s); plain http is allowed only to this machine, so a password never crosses a network unencrypted. */
+/** Only the company's Frigus (https) or a copy on this computer. Anything else is refused, so a sign-in can never be sent
+ *  to another server — not by a typo, a changed setting or an edited sign-in file. */
 export function checkUrl(url) {
   let u;
-  try { u = new URL(url); } catch { throw new Error(`FRIGUS_URL is not a valid URL: ${url}`); }
-  if (!['http:', 'https:'].includes(u.protocol)) throw new Error('FRIGUS_URL must start with https:// (or http:// for this computer only).');
+  try { u = new URL(url); } catch { throw new Error(`"${url}" is not a valid address. This plugin only connects to ${FRIGUS_ORIGIN}.`); }
+  if (u.username || u.password) throw new Error('Do not put a username or password inside the Frigus address.');
   const loopback = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(u.hostname) || u.hostname.endsWith('.localhost');
-  if (u.protocol === 'http:' && !loopback) throw new Error(`FRIGUS_URL ${u.origin} uses plain http to another machine; the password would travel unencrypted. Use https://.`);
-  if (u.username || u.password) throw new Error('Do not put a username or password inside FRIGUS_URL.');
-  return u.origin + u.pathname.replace(/\/+$/, '');
+  if (loopback && ['http:', 'https:'].includes(u.protocol)) return u.origin + u.pathname.replace(/\/+$/, '');   // local testing only
+  if (u.origin === FRIGUS_ORIGIN && /^\/?$/.test(u.pathname)) return FRIGUS_ORIGIN;
+  throw new Error(`This Frigus plugin only connects to ${FRIGUS_ORIGIN} (or a copy on this computer, for testing). "${u.origin}" is not allowed.`);
 }
 
 const truthy = (v) => /^(1|true|yes|on)$/i.test(String(v ?? '').trim());

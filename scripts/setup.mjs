@@ -10,11 +10,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
-import { configPath, readConfigFile, dpapiProtect, checkUrl, loadConfig } from '../server/config.mjs';
+import { configPath, readConfigFile, dpapiProtect, checkUrl, loadConfig, FRIGUS_ORIGIN } from '../server/config.mjs';
 import { FrigusClient } from '../server/frigus-client.mjs';
 
-// The company's Frigus, suggested at the first sign-in (Enter accepts it). Any other address can be typed instead.
-const COMPANY_URL = 'https://frigus3.mavericksolutionsinc.ph';
 const file = configPath();
 const arg = process.argv[2] || '';
 
@@ -43,9 +41,9 @@ try {
   const old = readConfigFile(file);
   console.log('Frigus MCP setup — your Frigus sign-in, saved encrypted for this Windows user.\n');
   console.log('Tip: use a Frigus account with the smallest role that does the job (e.g. office for project work).\n');
-  // The one-line installer (install.ps1) suggests the company's Frigus address through FRIGUS_SETUP_URL.
-  const suggested = old.url || String(process.env.FRIGUS_SETUP_URL || '').trim() || COMPANY_URL;
-  const url = checkUrl(await ask(`Frigus address [${suggested}]: `, { fallback: suggested }));
+  // The address is fixed: the company's Frigus. FRIGUS_URL may point at a copy on this computer, for testing only.
+  const url = checkUrl(String(process.env.FRIGUS_URL || '').trim() || FRIGUS_ORIGIN);
+  console.log(`Frigus: ${url}\n`);
   const username = (await ask(`Username${old.username ? ` [${old.username}]` : ''}: `, { fallback: old.username || '' })).toLowerCase();
   if (!username) throw new Error('A username is required.');
   const password = await ask('Password (hidden): ', { hidden: true });

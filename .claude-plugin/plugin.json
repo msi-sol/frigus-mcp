@@ -1,6 +1,6 @@
 {
   "name": "frigus",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Read and update Frigus 3.1 (projects, clients, service reports, expense requests, supplier bills) from Claude, as your own Frigus user. Talks only to the Frigus web API — never to the database.",
   "author": {
     "name": "msi-sol"

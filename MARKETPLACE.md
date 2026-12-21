@@ -51,7 +51,6 @@ questions:
 
 | It asks | You type |
 | --- | --- |
-| Frigus address | just press Enter (the company address is filled in) |
 | Username / Password | your Frigus account. The password is hidden and saved encrypted for your Windows account only. |
 | Read-only? | `y` = look only (recommended to start), `n` = may make changes, always asking you first |
 

@@ -24,7 +24,6 @@ You do **not** need a GitHub account: this repository is public.
    ```
 
 3. Answer its questions:
-   - **Frigus address:** just press Enter. The company address is already filled in.
    - **Username / Password:** your Frigus account. The password is hidden while you type.
    - **Read-only?** `y` = the assistant can look but never change anything (recommended to start). `n` = it may make
      changes, but always asks you first.
@@ -54,7 +53,7 @@ Set up the Frigus connector on this Windows computer for me.
 2. Do NOT ask me for my Frigus password and never type it yourself. Tell me to open my own PowerShell window
    (Start menu > type PowerShell > Enter) and run:
    node "$env:USERPROFILE\.frigus\frigus-mcp\scripts\setup.mjs"
-   There I press Enter for the address, type my Frigus username and password, and answer Read-only (y to start).
+   There I type my Frigus username and password, and answer Read-only (y to start).
    Wait until I say "done".
 
 3. Then run: node "$env:USERPROFILE\.frigus\frigus-mcp\scripts\setup.mjs" --check
@@ -70,7 +69,6 @@ Answer its questions:
 
 | It asks | You type |
 | --- | --- |
-| Frigus address | just press Enter (`https://frigus3.mavericksolutionsinc.ph` is already filled in) |
 | Username | your Frigus username |
 | Password (hidden) | your Frigus password. It shows as `*` and is saved encrypted for your Windows account only. |
 | Read-only? | `y` = assistants can look but never change anything (recommended to start). `n` = they may make changes, but always ask you first. |
