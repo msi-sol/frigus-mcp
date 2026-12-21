@@ -1,4 +1,4 @@
-// The installer (bin/install.mjs) on a throwaway home folder: it adds Frigus with the safety settings, keeps every
+// The installer (scripts/install.mjs) on a throwaway home folder: it adds Frigus with the safety settings, keeps every
 // other server and rule, gives the same result when run twice, writes nothing on --dry-run, and --uninstall removes
 // only Frigus.
 //
@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const INSTALL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../bin/install.mjs');
+const INSTALL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/install.mjs');
 let home;
 const run = (...flags) => execFileSync(process.execPath, [INSTALL, ...flags], { env: { ...process.env, FRIGUS_INSTALL_HOME: home }, encoding: 'utf8' });
 const read = (rel) => fs.readFileSync(path.join(home, rel), 'utf8');

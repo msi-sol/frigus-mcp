@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Frigus MCP · connect it to Claude Code and Codex on this computer, with the safety settings.
 //
-//   node bin/install.mjs              register in every app found (Claude Code, Codex)
-//   node bin/install.mjs --dry-run    show what would change, change nothing
-//   node bin/install.mjs --uninstall  remove Frigus from both apps
+//   node scripts/install.mjs              register in every app found (Claude Code, Codex)
+//   node scripts/install.mjs --dry-run    show what would change, change nothing
+//   node scripts/install.mjs --uninstall  remove Frigus from both apps
 //
 // What it writes, and nothing else:
 //   · Claude Code  ~/.claude.json            mcpServers.frigus (this Node, this server, the settings file)
@@ -11,7 +11,7 @@
 //   · Codex        ~/.codex/config.toml      [mcp_servers.frigus] with default_tools_approval_mode = "writes"
 //                                            and approval_mode = "prompt" on every change tool
 // Each file is backed up first (<file>.bak-<time>). Running it again replaces only the Frigus entries; every other
-// server, rule and setting is kept. It never touches the password — that is `node bin/setup.mjs`.
+// server, rule and setting is kept. It never touches the password — that is `node scripts/setup.mjs`.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -95,8 +95,8 @@ try {
   if (!UNINSTALL && process.env.FRIGUS_FROM_INSTALLER !== '1') {   // the one-line installer runs the sign-in itself
     const signedIn = fs.existsSync(SETTINGS_FILE);
     console.log(signedIn
-      ? `\nSign-in: already saved (${SETTINGS_FILE}). To change it: node "${path.join(path.dirname(SERVER), '..', 'bin', 'setup.mjs')}"`
-      : `\nNEXT: save your Frigus sign-in. Run this yourself and type your password there (never in a chat):\n  node "${path.join(path.dirname(SERVER), '..', 'bin', 'setup.mjs')}"`);
+      ? `\nSign-in: already saved (${SETTINGS_FILE}). To change it: node "${path.join(path.dirname(SERVER), '..', 'scripts', 'setup.mjs')}"`
+      : `\nNEXT: save your Frigus sign-in. Run this yourself and type your password there (never in a chat):\n  node "${path.join(path.dirname(SERVER), '..', 'scripts', 'setup.mjs')}"`);
     console.log('Then restart Claude Code / Codex (or start a new session).');
   }
 } catch (e) {

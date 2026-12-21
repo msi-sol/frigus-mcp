@@ -88,7 +88,7 @@ export class FrigusClient {
     this.signingIn = (async () => {
       const password = this.username ? this.passwordSource() : '';
       if (!this.username || !password) {
-        throw new FrigusError('Frigus sign-in is not configured. Run `node bin/setup.mjs`, or set FRIGUS_USERNAME and FRIGUS_PASSWORD.');
+        throw new FrigusError('Frigus sign-in is not configured. Run `node scripts/setup.mjs`, or set FRIGUS_USERNAME and FRIGUS_PASSWORD.');
       }
       this.jar.clear();
       const r = await this.raw('POST', '/api/auth/login', { body: { username: this.username, password } });

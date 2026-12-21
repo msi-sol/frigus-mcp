@@ -1,6 +1,6 @@
 {
   "name": "frigus-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "MCP server that lets Claude and Codex read and update Frigus through the Frigus web API, as the signed-in user",
   "type": "module",
@@ -12,8 +12,8 @@
   },
   "scripts": {
     "start": "node server/frigus-mcp.mjs",
-    "setup": "node bin/setup.mjs",
-    "check": "node bin/setup.mjs --check",
+    "setup": "node scripts/setup.mjs",
+    "check": "node scripts/setup.mjs --check",
     "test": "node --test \"test/*.test.mjs\""
   },
   "repository": {

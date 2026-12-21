@@ -1,7 +1,7 @@
 // Frigus MCP · where the connection settings come from, and the rules they must meet.
 //
 // 1. Environment variables (win over the file): FRIGUS_URL, FRIGUS_USERNAME, FRIGUS_PASSWORD, FRIGUS_READ_ONLY.
-// 2. The settings file written by `node bin/setup.mjs`: ~/.frigus/mcp-config.json, or the path in FRIGUS_CONFIG.
+// 2. The settings file written by `node scripts/setup.mjs`: ~/.frigus/mcp-config.json, or the path in FRIGUS_CONFIG.
 //    On Windows the password in it is encrypted with DPAPI for the current Windows user (`passwordDpapi`): the file
 //    alone is useless on another account or machine. The plain password is never written to disk.
 //
@@ -20,7 +20,7 @@ export const DEFAULT_URL = 'http://127.0.0.1:4000';
 
 export function configPath(env = process.env) {
   const p = String(env.FRIGUS_CONFIG || '').trim();
-  return p || path.join(os.homedir(), '.frigus', 'mcp-config.json');
+  return (p && !/^\$\{[^}]*\}$/.test(p)) ? p : path.join(os.homedir(), '.frigus', 'mcp-config.json');
 }
 
 export function readConfigFile(file) {
@@ -47,7 +47,7 @@ export function dpapiUnprotect(blob) {
       '$b=[Console]::In.ReadToEnd().Trim(); $ss=ConvertTo-SecureString $b; $p=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($ss); try { [Console]::Out.Write([Runtime.InteropServices.Marshal]::PtrToStringBSTR($p)) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($p) }'],
     { input: blob, encoding: 'utf8', windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   } catch {
-    throw new Error('The saved Frigus password could not be decrypted on this Windows account. Run `node bin/setup.mjs` again.');
+    throw new Error('The saved Frigus password could not be decrypted on this Windows account. Run `node scripts/setup.mjs` again.');
   }
 }
 
@@ -63,13 +63,15 @@ export function checkUrl(url) {
 }
 
 const truthy = (v) => /^(1|true|yes|on)$/i.test(String(v ?? '').trim());
-const pick = (...vals) => vals.map((v) => (typeof v === 'string' ? v.trim() : v)).find((v) => v !== undefined && v !== null && v !== '');
+// A value an app passed through unexpanded (e.g. the literal text "${FRIGUS_URL:-}") counts as not set.
+const unset = (v) => v === undefined || v === null || v === '' || (typeof v === 'string' && /^\$\{[^}]*\}$/.test(v));
+const pick = (...vals) => vals.map((v) => (typeof v === 'string' ? v.trim() : v)).find((v) => !unset(v));
 
 export function loadConfig(env = process.env, { unprotect = dpapiUnprotect } = {}) {
   const file = configPath(env);
   const f = readConfigFile(file);
-  if (f.password) throw new Error(`${file} holds a plain-text password. Delete the file and run \`node bin/setup.mjs\`, which stores it encrypted.`);
-  const readOnlyEnv = String(env.FRIGUS_READ_ONLY ?? '').trim();
+  if (f.password) throw new Error(`${file} holds a plain-text password. Delete the file and run \`node scripts/setup.mjs\`, which stores it encrypted.`);
+  const readOnlyEnv = unset(String(env.FRIGUS_READ_ONLY ?? '').trim()) ? '' : String(env.FRIGUS_READ_ONLY).trim();
   const envPassword = pick(env.FRIGUS_PASSWORD);
   return {
     url: checkUrl(pick(env.FRIGUS_URL, f.url, DEFAULT_URL)),

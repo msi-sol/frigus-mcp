@@ -6,11 +6,14 @@
 #   1. Checks Node.js 22 or newer. If it is missing or older, offers to install Node.js LTS with winget (asks first).
 #   2. Downloads this repository's main branch as a ZIP from GitHub (no Git, no GitHub account) into
 #      %USERPROFILE%\.frigus\frigus-mcp, replacing an older copy there. Your saved sign-in is kept.
-#   3. Runs bin\install.mjs: registers Frigus in Claude Code and Codex with the "always ask before a change" settings
+#   3. Runs scripts\install.mjs: registers Frigus in Claude Code and Codex with the "always ask before a change" settings
 #      (each settings file is backed up first; every other server and setting is kept).
-#   4. Runs bin\setup.mjs: you type your Frigus username and password HERE, hidden. The password is saved encrypted for
+#   4. Runs scripts\setup.mjs: you type your Frigus username and password HERE, hidden. The password is saved encrypted for
 #      your Windows account only. It is never sent anywhere except to sign in to Frigus.
 # Run it again any time to update.
+#
+# Installed Frigus from the Claude Code plugin marketplace instead? Then only save your sign-in (no second copy of the
+# server is registered):   $env:FRIGUS_SIGNIN_ONLY='1'; irm https://raw.githubusercontent.com/msi-sol/frigus-mcp/main/install.ps1 | iex
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -69,12 +72,17 @@ try {
   Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 }
 
+$SigninOnly = ($env:FRIGUS_SIGNIN_ONLY -eq '1')
+if ($SigninOnly) { Say 'Sign-in only: Frigus is not registered again (the plugin marketplace already did that).' 'Yellow' }
+
 # -- 3. Connect to Claude Code and Codex ----------------------------------------------------------------------------
 Say ''
-$env:FRIGUS_FROM_INSTALLER = '1'
-& node (Join-Path $Dir 'bin\install.mjs')
-Remove-Item Env:FRIGUS_FROM_INSTALLER -ErrorAction SilentlyContinue
-if ($LASTEXITCODE -ne 0) { Say 'Connecting to Claude Code / Codex failed (see above).' 'Red'; return }
+if (-not $SigninOnly) {
+  $env:FRIGUS_FROM_INSTALLER = '1'
+  & node (Join-Path $Dir 'scripts\install.mjs')
+  Remove-Item Env:FRIGUS_FROM_INSTALLER -ErrorAction SilentlyContinue
+  if ($LASTEXITCODE -ne 0) { Say 'Connecting to Claude Code / Codex failed (see above).' 'Red'; return }
+}
 
 # -- 4. Your Frigus sign-in -----------------------------------------------------------------------------------------
 if ($env:FRIGUS_SKIP_SETUP -eq '1') { Say 'Sign-in step skipped (FRIGUS_SKIP_SETUP).' 'Yellow'; return }
@@ -82,7 +90,7 @@ Say ''
 Say 'Now sign in to Frigus. Press Enter to accept the address in [brackets]. Your password is hidden as you type.' 'Cyan'
 $env:FRIGUS_SETUP_URL = $CompanyUrl
 for ($try = 1; $try -le 3; $try++) {
-  & node (Join-Path $Dir 'bin\setup.mjs')
+  & node (Join-Path $Dir 'scripts\setup.mjs')
   if ($LASTEXITCODE -eq 0) { break }
   if ($try -lt 3 -and -not (Ask-YesNo 'Try again?')) { break }
 }

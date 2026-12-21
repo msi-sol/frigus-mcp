@@ -37,21 +37,23 @@ Set up the Frigus connector on this Windows computer for me.
 
 2. Do NOT ask me for my Frigus password and never type it yourself. Tell me to open my own PowerShell window
    (Start menu > type PowerShell > Enter) and run:
-   node "$env:USERPROFILE\.frigus\frigus-mcp\bin\setup.mjs"
+   node "$env:USERPROFILE\.frigus\frigus-mcp\scripts\setup.mjs"
    There I press Enter for the address, type my Frigus username and password, and answer Read-only (y to start).
    Wait until I say "done".
 
-3. Then run: node "$env:USERPROFILE\.frigus\frigus-mcp\bin\setup.mjs" --check
+3. Then run: node "$env:USERPROFILE\.frigus\frigus-mcp\scripts\setup.mjs" --check
    and tell me the result in one line.
 
 4. Tell me to restart this app (or start a new chat) and give me two example questions about my Frigus projects.
 ```
 
+**Or from the Claude Code plugin marketplace:** `/plugin marketplace add msi-sol/frigus-mcp`, then `/plugin install frigus@frigus`. Full guide: [MARKETPLACE.md](MARKETPLACE.md).
+
 Staff instructions: [SETUP-GUIDE.md](SETUP-GUIDE.md). The rest of this page is for admins.
 
-**Quickest setup (any app):** from the repository folder, run `node bin/install.mjs`. It registers Frigus in
+**Quickest setup (any app):** from the repository folder, run `node scripts/install.mjs`. It registers Frigus in
 Claude Code and Codex with the "always ask before a change" settings, backs up each file it changes, and keeps your
-other servers. Then run `node bin/setup.mjs` to save your sign-in. `--dry-run` shows what it would change;
+other servers. Then run `node scripts/setup.mjs` to save your sign-in. `--dry-run` shows what it would change;
 `--uninstall` removes it. The manual steps below do the same by hand.
 
 ---
@@ -61,7 +63,7 @@ other servers. Then run `node bin/setup.mjs` to save your sign-in. `--dry-run` s
 From the repository folder:
 
 ```powershell
-node bin/setup.mjs
+node scripts/setup.mjs
 ```
 
 It asks for:
@@ -74,7 +76,7 @@ It signs in once to test them, then saves them to `%USERPROFILE%\.frigus\mcp-con
 **encrypted for your Windows account** (Windows DPAPI), so the file is useless on any other account or computer.
 
 ```powershell
-node bin/setup.mjs --check
+node scripts/setup.mjs --check
 ```
 
 That checks the saved sign-in and shows who you are and your role. `--forget` deletes the saved settings.
@@ -273,7 +275,7 @@ largest answers. The database confirmed each change carries Frigus's own History
 | `server/screenshot.mjs` | The headless-browser screenshot of a Frigus page |
 | `server/frigus-client.mjs` | Sign-in, session cookie, re-sign-in on expiry, entry keys |
 | `server/config.mjs` | Settings, URL rules, DPAPI password storage |
-| `bin/setup.mjs` | The one-time sign-in setup |
-| `bin/install.mjs` | Registers Frigus in Claude Code and Codex with the always-ask settings (backs up, keeps everything else) |
+| `scripts/setup.mjs` | The one-time sign-in setup |
+| `scripts/install.mjs` | Registers Frigus in Claude Code and Codex with the always-ask settings (backs up, keeps everything else) |
 | `SETUP-GUIDE.md` | The staff guide: one message to paste into Claude Code or Codex |
 | `.claude-plugin/plugin.json`, `.mcp.json` | The Claude Code plugin (listed in the repository's `.claude-plugin/marketplace.json`) |

@@ -53,11 +53,11 @@ Set up the Frigus connector on this Windows computer for me.
 
 2. Do NOT ask me for my Frigus password and never type it yourself. Tell me to open my own PowerShell window
    (Start menu > type PowerShell > Enter) and run:
-   node "$env:USERPROFILE\.frigus\frigus-mcp\bin\setup.mjs"
+   node "$env:USERPROFILE\.frigus\frigus-mcp\scripts\setup.mjs"
    There I press Enter for the address, type my Frigus username and password, and answer Read-only (y to start).
    Wait until I say "done".
 
-3. Then run: node "$env:USERPROFILE\.frigus\frigus-mcp\bin\setup.mjs" --check
+3. Then run: node "$env:USERPROFILE\.frigus\frigus-mcp\scripts\setup.mjs" --check
    and tell me the result in one line.
 
 4. Tell me to restart this app (or start a new chat) and give me two example questions about my Frigus projects.
@@ -106,6 +106,6 @@ Close and reopen Claude Code or Codex (or start a new chat), then ask for exampl
 | "temporary password" | Sign in once on the Frigus website, change your password, then run the setup command again. |
 | The assistant doesn't seem to know Frigus | Restart the app or start a new chat. In Claude Code or Codex type `/mcp`. You should see **frigus**. |
 | Updating to a newer version | Paste the Step 1 message again. It pulls the latest version and re-installs; your saved sign-in is kept. |
-| You want to remove it | Ask your assistant to run `node bin/install.mjs --uninstall` and `node bin/setup.mjs --forget` in the frigus-mcp folder. |
+| You want to remove it | Ask your assistant to run `node scripts/install.mjs --uninstall` and `node scripts/setup.mjs --forget` in the frigus-mcp folder. |
 
 More detail, for admins: [README.md](README.md).

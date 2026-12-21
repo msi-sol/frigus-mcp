@@ -52,7 +52,7 @@ test('no file imports a database driver, the Frigus server code, or a process/ne
 });
 
 test('no file reads database settings or the Frigus server .env', () => {
-  // The test launcher passes PATH through to the server it starts; the shipped code (server/, bin/) may read FRIGUS_* only.
+  // The test launcher passes PATH through to the server it starts; the shipped code (server/, scripts/) may read FRIGUS_* only.
   for (const { f, s } of code) {
     assert.ok(!/\bDB_[A-Z_]+/.test(s), `${f} mentions a DB_* setting`);
     assert.ok(!/dotenv|['"`][^'"`]*\.env['"`]|web[\\/]\.env/.test(s), `${f} reads a .env file`);

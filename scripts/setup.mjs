@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Frigus MCP · one-time sign-in setup.
 //
-//   node bin/setup.mjs            ask for the Frigus address, username and password, test them, save them
-//   node bin/setup.mjs --check    test the saved settings (signs in and shows who you are)
-//   node bin/setup.mjs --forget   delete the saved settings
+//   node scripts/setup.mjs            ask for the Frigus address, username and password, test them, save them
+//   node scripts/setup.mjs --check    test the saved settings (signs in and shows who you are)
+//   node scripts/setup.mjs --forget   delete the saved settings
 //
 // The password is typed hidden, tested by signing in, and saved ENCRYPTED for this Windows user (DPAPI) in
 // ~/.frigus/mcp-config.json. It is never printed, never put on a command line and never saved as plain text.
